@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spring Boot MCQ Quiz</title>
+  <style>
+    :root {
+      --bg: #eef3f8;
+      --bg-accent: radial-gradient(circle at top left, rgba(11, 101, 145, 0.16), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(19, 78, 74, 0.14), transparent 30%),
+        linear-gradient(135deg, #f7fafc 0%, #e6edf5 100%);
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-strong: #ffffff;
+      --border: rgba(15, 23, 42, 0.08);
+      --text: #102033;
+      --muted: #5f7187;
+      --primary: #0b6591;
+      --primary-strong: #084e71;
+      --success: #167c4a;
+      --success-soft: rgba(22, 124, 74, 0.12);
+      --danger: #c53b3b;
+      --danger-soft: rgba(197, 59, 59, 0.12);
+      --shadow: 0 20px 45px rgba(18, 38, 63, 0.12);
+      --option-hover: rgba(11, 101, 145, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #08131f;
+      --bg-accent: radial-gradient(circle at top left, rgba(60, 130, 186, 0.22), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(36, 173, 145, 0.16), transparent 30%),
+        linear-gradient(135deg, #08131f 0%, #112235 100%);
+      --surface: rgba(9, 20, 34, 0.88);
+      --surface-strong: #0f1d2e;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #edf4fb;
+      --muted: #9eb1c5;
+      --primary: #58b6e4;
+      --primary-strong: #86cdf0;
+      --success: #63d29d;
+      --success-soft: rgba(99, 210, 157, 0.12);
+      --danger: #ff8d8d;
+      --danger-soft: rgba(255, 141, 141, 0.12);
+      --shadow: 0 24px 56px rgba(2, 6, 23, 0.45);
+      --option-hover: rgba(88, 182, 228, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background: var(--bg-accent);
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .page-shell {
+      width: min(100%, 1120px);
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.85rem, 4vw, 2.8rem);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    .brand p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      max-width: 650px;
+      line-height: 1.5;
+    }
+
+    .theme-toggle {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-2px);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 22px;
+    }
+
+    .panel,
+    .quiz-card,
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .panel {
+      padding: 22px;
+      align-self: start;
+      position: sticky;
+      top: 18px;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+    }
+
+    .panel p,
+    .panel li,
+    .status-text {
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .upload-zone {
+      border: 1.5px dashed rgba(11, 101, 145, 0.35);
+      background: linear-gradient(135deg, rgba(11, 101, 145, 0.06), rgba(19, 78, 74, 0.06));
+      border-radius: 20px;
+      padding: 18px;
+      margin: 18px 0 16px;
+    }
+
+    .upload-zone label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .upload-zone label:hover {
+      background: var(--primary-strong);
+      transform: translateY(-1px);
+    }
+
+    .upload-zone input {
+      display: none;
+    }
+
+    .helper-list {
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .workspace-note {
+      margin-top: 18px;
+      padding: 14px 16px;
+      background: rgba(15, 23, 42, 0.04);
+      border-radius: 16px;
+      font-size: 0.94rem;
+    }
+
+    .quiz-stage {
+      min-height: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .quiz-card,
+    .result-card {
+      padding: 24px;
+      min-height: 100%;
+    }
+
+    .quiz-card.hidden,
+    .result-card.hidden,
+    .empty-state.hidden {
+      display: none;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .progress-text,
+    .score-chip,
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background: rgba(11, 101, 145, 0.1);
+      color: var(--primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), #27b2aa);
+      transition: width 0.35s ease;
+    }
+
+    .question-text {
+      margin: 0 0 22px;
+      font-size: clamp(1.1rem, 2vw, 1.4rem);
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .options-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .option {
+      position: relative;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      border-radius: 18px;
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .option:hover {
+      transform: translateY(-2px);
+      background: var(--option-hover);
+    }
+
+    .option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .option.selected {
+      border-color: var(--primary);
+      background: rgba(11, 101, 145, 0.12);
+    }
+
+    .option.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .option.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .option-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .option-badge {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 101, 145, 0.12);
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .option-text {
+      margin: 0;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .feedback.correct {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .feedback.wrong {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.25s ease, opacity 0.25s ease, background 0.25s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-strong);
+    }
+
+    .btn-secondary {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid rgba(11, 101, 145, 0.28);
+    }
+
+    .empty-state,
+    .result-card {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      min-height: 640px;
+    }
+
+    .empty-inner,
+    .result-inner {
+      max-width: 620px;
+    }
+
+    .empty-inner h2,
+    .result-inner h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+    }
+
+    .empty-inner p,
+    .result-inner p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .result-score {
+      margin: 22px auto 16px;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--primary) 0deg, #27b2aa 220deg, rgba(148, 163, 184, 0.18) 220deg);
+      position: relative;
+    }
+
+    .result-score::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+    }
+
+    .result-score span {
+      position: relative;
+      z-index: 1;
+      font-size: 2rem;
+      font-weight: 800;
+    }
+
+    .result-summary {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .summary-chip {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid var(--border);
+      min-width: 120px;
+    }
+
+    .summary-chip strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1.1rem;
+    }
+
+    .fade-slide {
+      animation: fadeSlide 0.35s ease;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding-inline: 12px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .quiz-card,
+      .result-card,
+      .panel {
+        border-radius: 22px;
+        padding: 18px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Spring Boot MCQ Quiz</h1>
+        <p>
+          Upload a Spring Boot MCQ PDF, extract the questions in the browser, and take a one-question-at-a-time quiz with
+          shuffled answer positions, instant feedback, progress tracking, and final scoring.
+        </p>
+      </div>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">Dark Mode</button>
+    </header>
+
+    <main class="layout">
+      <aside class="panel">
+        <h2>Load PDF</h2>
+        <p>
+          This page expects MCQs formatted like the provided PDFs:
+          <strong>Question ... A) ... B) ... C) ... D) ... Answer: X</strong>
+        </p>
+
+        <div class="upload-zone">
+          <label for="pdfInput">Choose PDF File</label>
+          <input id="pdfInput" type="file" accept="application/pdf" />
+        </div>
+
+        <p id="statusText" class="status-text">No PDF loaded yet.</p>
+
+        <ul class="helper-list">
+          <li>Questions are extracted automatically from the PDF text.</li>
+          <li>Options are shuffled every time the quiz starts or restarts.</li>
+          <li>One question is shown at a time with previous, next, and submit controls.</li>
+          <li>Your final score appears after finishing the quiz.</li>
+        </ul>
+
+        <div class="workspace-note">
+          Tip: if your PDF follows the same structure as your Spring Boot files, this parser should work without any backend.
+        </div>
+      </aside>
+
+      <section class="quiz-stage">
+        <div id="emptyState" class="panel empty-state">
+          <div class="empty-inner fade-slide">
+            <h2>Ready for your quiz</h2>
+            <p>
+              Upload one of your Spring Boot MCQ PDFs to build the quiz automatically. The extracted questions, shuffled
+              options, selected answers, and score are all handled in JavaScript on the frontend.
+            </p>
+          </div>
+        </div>
+
+        <article id="quizCard" class="quiz-card hidden" aria-live="polite">
+          <div class="meta-row">
+            <span id="progressText" class="progress-text">Question 1 of 1</span>
+            <span id="scoreChip" class="score-chip">Score 0 / 0</span>
+          </div>
+
+          <div class="progress-track" aria-hidden="true">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+
+          <p id="questionText" class="question-text"></p>
+
+          <div id="optionsGrid" class="options-grid"></div>
+
+          <div id="feedback" class="feedback" hidden></div>
+
+          <div class="actions">
+            <button id="prevBtn" class="btn btn-secondary" type="button">Previous</button>
+            <button id="submitBtn" class="btn btn-primary" type="button">Submit Answer</button>
+            <button id="nextBtn" class="btn btn-secondary" type="button">Next</button>
+            <button id="finishBtn" class="btn btn-ghost" type="button" hidden>Finish Quiz</button>
+            <button id="restartBtn" class="btn btn-ghost" type="button">Restart Quiz</button>
+          </div>
+        </article>
+
+        <article id="resultCard" class="result-card hidden">
+          <div class="result-inner fade-slide">
+            <h2>Quiz Completed</h2>
+            <p id="resultMessage">Here is your final performance summary.</p>
+
+            <div class="result-score">
+              <span id="resultScore">0%</span>
+            </div>
+
+            <div class="result-summary">
+              <div class="summary-chip">
+                <strong id="correctCount">0</strong>
+                Correct
+              </div>
+              <div class="summary-chip">
+                <strong id="wrongCount">0</strong>
+                Wrong
+              </div>
+              <div class="summary-chip">
+                <strong id="totalCount">0</strong>
+                Total
+              </div>
+            </div>
+
+            <div class="actions" style="justify-content: center; margin-top: 24px;">
+              <button id="restartFromResultBtn" class="btn btn-primary" type="button">Restart Quiz</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs";
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
+
+    const state = {
+      questions: [],
+      currentIndex: 0,
+      activeFileName: "",
+    };
+
+    const LETTERS = ["A", "B", "C", "D"];
+
+    const elements = {
+      body: document.body,
+      pdfInput: document.getElementById("pdfInput"),
+      statusText: document.getElementById("statusText"),
+      emptyState: document.getElementById("emptyState"),
+      quizCard: document.getElementById("quizCard"),
+      resultCard: document.getElementById("resultCard"),
+      progressText: document.getElementById("progressText"),
+      scoreChip: document.getElementById("scoreChip"),
+      progressFill: document.getElementById("progressFill"),
+      questionText: document.getElementById("questionText"),
+      optionsGrid: document.getElementById("optionsGrid"),
+      feedback: document.getElementById("feedback"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      submitBtn: document.getElementById("submitBtn"),
+      finishBtn: document.getElementById("finishBtn"),
+      restartBtn: document.getElementById("restartBtn"),
+      restartFromResultBtn: document.getElementById("restartFromResultBtn"),
+      themeToggle: document.getElementById("themeToggle"),
+      resultMessage: document.getElementById("resultMessage"),
+      resultScore: document.getElementById("resultScore"),
+      correctCount: document.getElementById("correctCount"),
+      wrongCount: document.getElementById("wrongCount"),
+      totalCount: document.getElementById("totalCount"),
+    };
+
+    elements.pdfInput.addEventListener("change", handlePdfUpload);
+    elements.prevBtn.addEventListener("click", () => changeQuestion(-1));
+    elements.nextBtn.addEventListener("click", () => changeQuestion(1));
+    elements.submitBtn.addEventListener("click", submitCurrentAnswer);
+    elements.finishBtn.addEventListener("click", showResults);
+    elements.restartBtn.addEventListener("click", restartQuiz);
+    elements.restartFromResultBtn.addEventListener("click", restartQuiz);
+    elements.themeToggle.addEventListener("click", toggleTheme);
+
+    initializeTheme();
+
+    async function handlePdfUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) {
+        return;
+      }
+
+      updateStatus(`Reading "${file.name}"...`);
+      resetView();
+
+      try {
+        const text = await extractTextFromPdf(file);
+        const rawQuestions = parseMcqsFromText(text);
+
+        if (!rawQuestions.length) {
+          throw new Error(
+            "No MCQs were detected. Make sure the PDF follows the Question/A/B/C/D/Answer format."
+          );
+        }
+
+        state.activeFileName = file.name;
+        state.questions = prepareQuizQuestions(rawQuestions);
+        state.currentIndex = 0;
+
+        updateStatus(`Loaded ${state.questions.length} questions from "${file.name}".`);
+        renderQuestion();
+      } catch (error) {
+        console.error(error);
+        updateStatus(error.message || "Could not extract questions from the selected PDF.");
+        showEmptyState();
+      }
+    }
+
+    async function extractTextFromPdf(file) {
+      const buffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+      const pages = [];
+
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+        const page = await pdf.getPage(pageNumber);
+        const content = await page.getTextContent();
+        const pageText = content.items.map((item) => item.str).join(" ");
+        pages.push(pageText);
+      }
+
+      return pages.join("\n");
+    }
+
+    function parseMcqsFromText(rawText) {
+      const normalized = rawText
+        .replace(/\s+/g, " ")
+        .replace(/([A-D])\)/g, "\n$1)")
+        .replace(/Answer:/g, "\nAnswer:")
+        .trim();
+
+      const pattern =
+        /Question\s+\d+\s*(.*?)\s*A\)\s*(.*?)\s*B\)\s*(.*?)\s*C\)\s*(.*?)\s*D\)\s*(.*?)\s*Answer:\s*([ABCD])/gis;
+
+      const questions = [];
+      let match;
+
+      while ((match = pattern.exec(normalized)) !== null) {
+        const options = [match[2], match[3], match[4], match[5]].map(cleanText);
+        const answerIndex = LETTERS.indexOf(match[6].toUpperCase());
+
+        if (answerIndex === -1) {
+          continue;
+        }
+
+        questions.push({
+          prompt: cleanText(match[1]),
+          options,
+          answerIndex,
+        });
+      }
+
+      return questions;
+    }
+
+    function prepareQuizQuestions(rawQuestions) {
+      return rawQuestions.map((question) => {
+        const shuffledOptions = question.options.map((text, index) => ({
+          id: crypto.randomUUID(),
+          text,
+          isCorrect: index === question.answerIndex,
+        }));
+
+        shuffleInPlace(shuffledOptions);
+
+        return {
+          prompt: question.prompt,
+          options: shuffledOptions,
+          selectedOptionId: null,
+          submitted: false,
+        };
+      });
+    }
+
+    function renderQuestion() {
+      if (!state.questions.length) {
+        showEmptyState();
+        return;
+      }
+
+      const question = state.questions[state.currentIndex];
+      const total = state.questions.length;
+      const answeredCount = getAnsweredCount();
+      const score = getScore();
+      const progressPercent = ((state.currentIndex + 1) / total) * 100;
+
+      elements.emptyState.classList.add("hidden");
+      elements.resultCard.classList.add("hidden");
+      elements.quizCard.classList.remove("hidden");
+      elements.quizCard.classList.remove("fade-slide");
+      void elements.quizCard.offsetWidth;
+      elements.quizCard.classList.add("fade-slide");
+
+      elements.progressText.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+      elements.scoreChip.textContent = `Score ${score} / ${total}`;
+      elements.progressFill.style.width = `${progressPercent}%`;
+      elements.questionText.textContent = question.prompt;
+      elements.optionsGrid.innerHTML = "";
+
+      question.options.forEach((option, index) => {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        const head = document.createElement("div");
+        const badge = document.createElement("span");
+        const text = document.createElement("p");
+
+        label.className = "option";
+        input.type = "radio";
+        input.name = "quizOption";
+        input.value = option.id;
+        input.checked = question.selectedOptionId === option.id;
+        input.disabled = question.submitted;
+
+        if (input.checked) {
+          label.classList.add("selected");
+        }
+
+        if (question.submitted && option.isCorrect) {
+          label.classList.add("correct");
+        } else if (
+          question.submitted &&
+          question.selectedOptionId === option.id &&
+          !option.isCorrect
+        ) {
+          label.classList.add("wrong");
+        }
+
+        input.addEventListener("change", () => {
+          question.selectedOptionId = option.id;
+          renderQuestion();
+        });
+
+        head.className = "option-head";
+        badge.className = "option-badge";
+        badge.textContent = LETTERS[index];
+        text.className = "option-text";
+        text.textContent = option.text;
+
+        head.append(badge, text);
+        label.append(input, head);
+        elements.optionsGrid.appendChild(label);
+      });
+
+      renderFeedback(question);
+
+      elements.prevBtn.disabled = state.currentIndex === 0;
+      elements.nextBtn.disabled = state.currentIndex === total - 1;
+      elements.submitBtn.disabled = question.submitted;
+      elements.finishBtn.hidden = answeredCount !== total;
+    }
+
+    function submitCurrentAnswer() {
+      const question = state.questions[state.currentIndex];
+
+      if (!question.selectedOptionId) {
+        updateStatus("Please select an answer before submitting.");
+        return;
+      }
+
+      question.submitted = true;
+      updateStatus("Answer submitted.");
+      renderQuestion();
+    }
+
+    function renderFeedback(question) {
+      const selectedOption = question.options.find((option) => option.id === question.selectedOptionId);
+      const correctOption = question.options.find((option) => option.isCorrect);
+
+      if (!question.submitted || !selectedOption || !correctOption) {
+        elements.feedback.hidden = true;
+        elements.feedback.textContent = "";
+        elements.feedback.className = "feedback";
+        return;
+      }
+
+      const isCorrect = selectedOption.isCorrect;
+      elements.feedback.hidden = false;
+      elements.feedback.className = `feedback ${isCorrect ? "correct" : "wrong"}`;
+      elements.feedback.textContent = isCorrect
+        ? "Correct answer. Nice work."
+        : `Wrong answer. Correct option: ${correctOption.text}`;
+    }
+
+    function changeQuestion(step) {
+      const nextIndex = state.currentIndex + step;
+      if (nextIndex < 0 || nextIndex >= state.questions.length) {
+        return;
+      }
+
+      state.currentIndex = nextIndex;
+      renderQuestion();
+    }
+
+    function showResults() {
+      const total = state.questions.length;
+      const correct = getScore();
+      const wrong = total - correct;
+      const percentage = total ? Math.round((correct / total) * 100) : 0;
+
+      elements.quizCard.classList.add("hidden");
+      elements.resultCard.classList.remove("hidden");
+      elements.resultCard.classList.remove("fade-slide");
+      void elements.resultCard.offsetWidth;
+      elements.resultCard.classList.add("fade-slide");
+
+      elements.resultMessage.textContent = `You completed ${state.activeFileName || "the quiz"} with ${correct} correct answers.`;
+      elements.resultScore.textContent = `${percentage}%`;
+      elements.correctCount.textContent = String(correct);
+      elements.wrongCount.textContent = String(wrong);
+      elements.totalCount.textContent = String(total);
+
+      const degrees = Math.max(percentage * 3.6, 4);
+      document.querySelector(".result-score").style.background =
+        `conic-gradient(var(--primary) 0deg, #27b2aa ${degrees}deg, rgba(148, 163, 184, 0.18) ${degrees}deg)`;
+    }
+
+    function restartQuiz() {
+      if (!state.questions.length) {
+        showEmptyState();
+        updateStatus("Upload a PDF to start the quiz.");
+        return;
+      }
+
+      state.questions = prepareQuizQuestions(
+        state.questions.map((question) => ({
+          prompt: question.prompt,
+          options: question.options.map((option) => option.text),
+          answerIndex: question.options.findIndex((option) => option.isCorrect),
+        }))
+      );
+      state.currentIndex = 0;
+      updateStatus(`Quiz restarted with reshuffled options for "${state.activeFileName}".`);
+      renderQuestion();
+    }
+
+    function getScore() {
+      return state.questions.reduce((total, question) => {
+        const selected = question.options.find((option) => option.id === question.selectedOptionId);
+        return total + Number(Boolean(question.submitted && selected?.isCorrect));
+      }, 0);
+    }
+
+    function getAnsweredCount() {
+      return state.questions.filter((question) => question.submitted).length;
+    }
+
+    function showEmptyState() {
+      elements.emptyState.classList.remove("hidden");
+      elements.quizCard.classList.add("hidden");
+      elements.resultCard.classList.add("hidden");
+    }
+
+    function resetView() {
+      state.questions = [];
+      state.currentIndex = 0;
+      state.activeFileName = "";
+      showEmptyState();
+    }
+
+    function updateStatus(message) {
+      elements.statusText.textContent = message;
+    }
+
+    function cleanText(value) {
+      return value
+        .replace(/\s+/g, " ")
+        .replace(/\s+([,.;:!?])/g, "$1")
+        .trim();
+    }
+
+    function shuffleInPlace(items) {
+      for (let index = items.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [items[index], items[randomIndex]] = [items[randomIndex], items[index]];
+      }
+      return items;
+    }
+
+    function initializeTheme() {
+      const savedTheme = localStorage.getItem("quiz-theme") || "light";
+      elements.body.dataset.theme = savedTheme;
+      elements.themeToggle.textContent = savedTheme === "dark" ? "Light Mode" : "Dark Mode";
+    }
+
+    function toggleTheme() {
+      const nextTheme = elements.body.dataset.theme === "dark" ? "light" : "dark";
+      elements.body.dataset.theme = nextTheme;
+      localStorage.setItem("quiz-theme", nextTheme);
+      elements.themeToggle.textContent = nextTheme === "dark" ? "Light Mode" : "Dark Mode";
+    }
+  </script>
+</body>
+</html>
